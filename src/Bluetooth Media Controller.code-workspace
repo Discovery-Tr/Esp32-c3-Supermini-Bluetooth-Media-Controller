@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../Bisiket-Alarm-V2"
+		},
+		{
+			"path": "../../ESP32-S3 Proximity Locker"
+		}
+	],
+	"settings": {}
+}
