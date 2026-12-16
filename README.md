@@ -1,6 +1,6 @@
 # Esp32-C3-Supermini-Bluetooth-Media-Controller
 
-Bisikletle ya da masaüstünde müzik dinlerken klavyeye uzanmadan kontrol edebileceğim küçük bir cihaz yapmak istiyordum. Evde kalan eski bir rotary encoder, birkaç buton ve **ESP32-C3 Super Mini** kartıyla bu projeyi hayata geçirdik. Sonuçta Windows ve Android'den tanınan, ses ve oynatma kontrolü yapabilen bir **BLE medya kumandası** ortaya çıktı.
+Arabayla ya da masaüstünde müzik dinlerken klavyeye uzanmadan kontrol edebileceğim küçük bir cihaz yapmak istiyordum. Evde kalan eski bir rotary encoder, birkaç buton ve **ESP32-C3 Super Mini** kartıyla bu projeyi hayata geçirdik. Sonuçta Windows ve Android'den tanınan, ses ve oynatma kontrolü yapabilen bir **BLE medya kumandası** ortaya çıktı.
 
 ![ESP32-C3 Super Mini, rotary encoder ve üç butonun kablolama şeması](./Bluetooth%20Media%20Controller.png)
 
