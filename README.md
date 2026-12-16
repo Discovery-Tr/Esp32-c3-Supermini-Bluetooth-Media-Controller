@@ -113,14 +113,6 @@ Proje istediğimiz gibi çalışıyor. Windows ve Android'den bağlanabiliyoruz,
 
 ## Fotoğraflar
 
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2005-41-55.JPEG)
+Fotoğrafların büyük hâlini görmek için küçük resimlere tıklayabilirsin.
 
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2005-42-02.JPEG)
-
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-20-45.JPEG)
-
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-14.JPEG)
-
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-23.JPEG)
-
-![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-35.JPEG)
+<p><a href="./2026-04-16%2005-41-55.JPEG" target="_blank"><img src="./2026-04-16%2005-41-55.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 1" width="260" /></a> <a href="./2026-04-16%2005-42-02.JPEG" target="_blank"><img src="./2026-04-16%2005-42-02.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 2" width="260" /></a> <a href="./2026-04-16%2015-20-45.JPEG" target="_blank"><img src="./2026-04-16%2015-20-45.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 3" width="260" /></a> <a href="./2026-04-16%2015-23-14.JPEG" target="_blank"><img src="./2026-04-16%2015-23-14.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 4" width="260" /></a> <a href="./2026-04-16%2015-23-23.JPEG" target="_blank"><img src="./2026-04-16%2015-23-23.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 5" width="260" /></a> <a href="./2026-04-16%2015-23-35.JPEG" target="_blank"><img src="./2026-04-16%2015-23-35.JPEG" alt="Bluetooth medya kontrolcüsü fotoğrafı 6" width="260" /></a></p>
