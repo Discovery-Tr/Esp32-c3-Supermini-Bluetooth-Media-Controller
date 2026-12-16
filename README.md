@@ -1,18 +1,35 @@
 # Esp32-C3-Supermini-Bluetooth-Media-Controller
 
-![Devre şeması ve kablolama](Bluetooth%20Media%20Controller.png)
+Bisikletle ya da masaüstünde müzik dinlerken klavyeye uzanmadan kontrol edebileceğim küçük bir cihaz yapmak istiyordum. Evde kalan eski bir rotary encoder, birkaç buton ve **ESP32-C3 Super Mini** kartıyla bu projeyi hayata geçirdik. Sonuçta Windows ve Android'den tanınan, ses ve oynatma kontrolü yapabilen bir **BLE medya kumandası** ortaya çıktı.
 
-Bir süredir masaüstünde müzik dinlerken klavyeye uzanmak zorunda kalmadan ses kontrolü yapabileceğim küçük bir cihaz yapmak istiyordum. Evimdeki eski bir rotary encoder, birkaç buton ve ESP32-C3 Super Mini kartıyla bu projeyi hayata geçirdim.
+![ESP32-C3 Super Mini, rotary encoder ve üç butonun kablolama şeması](./Bluetooth%20Media%20Controller.png)
 
-## Fikir
+*Devre şeması ve kablolama*
 
-Amaç basitti: Bluetooth ile bağlanabilen, ses artır/azalt, play/pause, sonraki/önceki parça ve durdur tuşlarına sahip küçük bir kontrolcü. Hem bilgisayardan hem telefondan çalışsın istedim.
+---
 
-ESP32-C3 seçtim çünkü küçük, ucuz ve BLE desteği var. Üzerine bir rotary encoder ve 3 buton ekledim.
+## Projenin Amacı
 
-## Donanım
+Amacımız basitti: Bluetooth ile bağlanan, ses artır/azalt, play/pause, sonraki/önceki parça ve durdur tuşlarına sahip küçük bir kontrolcü yapmak. Hem bilgisayardan hem telefondan çalışsın istedik. ESP32-C3'ü seçmemizin sebebi küçük, ucuz olması ve BLE desteğinin bulunması. Üzerine bir rotary encoder ve üç buton ekledik.
 
-Bağlantılar gayet basit:
+## Projenin Öne Çıkan Özellikleri
+
+- **Encoder ile ses kontrolü:** Encoder sağa ve sola çevrildiğinde ses artar ya da azalır.
+- **Oynatma tuşları:** Encoder butonu play/pause yapar, diğer iki buton sonraki ve önceki parçaya geçer.
+- **Durdur tuşu:** Üçüncü butonla müziği durdurabilirsin.
+- **Eşleştirme sıfırlama:** Next ve Prev'e birlikte 2 saniye basılı tutarak eski eşleştirmeleri silebilirsin.
+- **Uyku modu:** 2 dakika bağlantı kurulmazsa cihaz uyur, herhangi bir butona basınca uyanır.
+
+---
+
+## Kullanılan Donanım
+
+- **ESP32-C3 Super Mini** kart
+- **Rotary encoder** (KY-040 tipi)
+- **3 adet buton**
+- **USB-C** güç kaynağı
+
+Bağlantılar gayet basit. Encoder'ın CLK ve DT pinleri ile SW (buton) pini, butonların bağlantıları ve GND bağlantısı aşağıdaki gibi:
 
 | Pin | Bileşen |
 |-----|---------|
@@ -24,31 +41,44 @@ Bağlantılar gayet basit:
 | 10 | Önceki parça |
 | 8 | Kart üzerindeki RGB LED (WS2812) |
 
+Şemanın SVG hâlini, kodu ve README'yi GitHub reposunda paylaştık: [Esp32-C3-Supermini-Bluetooth-Media-Controller](https://github.com/Discovery-Tr/Esp32-c3-Supermini-Bluetooth-Media-Controller)
+
+---
+
+## Sistem Nasıl Çalışıyor?
+
+1. **Açılış:** Kart açılınca LED dört kez yanıp söner ve cihaz "MediaCtrl" adıyla yayına başlar.
+2. **Eşleşme:** Telefon ya da bilgisayar cihazı bulup bağlanır. Bağlantı kurulunca LED sürekli yanar. Cihaz aynı anda yalnızca tek bir cihaza bağlı kalır.
+3. **Kontrol:** Encoder ve butonlar, sisteme HID "Consumer Control" tuşları olarak gönderilir. Böylece işletim sistemi bunları standart medya tuşu gibi algılar.
+4. **Bağlantı kesilince:** Cihaz yeniden yayına geçer. 2 dakika boyunca bağlantı olmazsa uyku moduna girer.
+
+---
+
 ## Yazılım
 
-Projeyi PlatformIO ile geliştirdim. Kütüphane olarak **NimBLE-Arduino 2.5.0** kullandım. Burada önemli bir not var: ESP32-C3, Espressif'in eski Bluedroid yığınını desteklemiyor. Sadece NimBLE çalışıyor. Bu konuda biraz zaman kaybettim.
+Projeyi PlatformIO ile geliştirdik. Kütüphane olarak **NimBLE-Arduino 2.5.0** kullandık. Önemli bir not: ESP32-C3, Espressif'in eski Bluedroid yığınını desteklemiyor, sadece NimBLE çalışıyor. Bu konuda biraz zaman kaybettik.
 
 ### Encoder titremesi problemi
 
-Rotary encoder okumak görünürden zor. Standart "CLK değiştiğinde oku" yöntemi titremelere yol açıyor. Bunun yerine 4-durum state machine kullandım. CLK ve DT pinlerinin önceki ve mevcut durumunu birleştirip bir tablodan yön bilgisi çekiyorum. 4 birikimli adım = 1 tık. Çok daha kararlı çalışıyor.
+Rotary encoder okumak görünürden zor. Standart "CLK değiştiğinde oku" yöntemi titremelere yol açıyor. Bunun yerine 4 durumlu bir state machine kullandık. CLK ve DT pinlerinin önceki ve mevcut durumunu birleştirip bir tablodan yön bilgisi çekiyoruz. 4 birikimli adım = 1 tık. Çok daha kararlı çalışıyor.
 
 ### Gecikme kullanmadan tuş gönderme
 
-İlk sürümde `delay(20)` ile tuş basma/bırakma arasında bekliyordum. Bu loop'u bloke ediyordu. Olay kuyruğu kurdum: tuşları sıraya koyuyorum, `loop()` her çevrimde kuyruğu millis() ile yönetiyor.
+İlk sürümde `delay(20)` ile tuş basma ve bırakma arasında bekliyorduk. Bu da loop'u bloke ediyordu. Bunun yerine bir olay kuyruğu kurduk: tuşlar sıraya konuyor, `loop()` her çevrimde kuyruğu millis() ile yönetiyor.
 
-### HID Report Descriptor
+### HID report descriptor
 
-Sadece Consumer Control tuşları tanımladım: ses, oynatma kontrolü. 6 bit giriş + 2 bit dolgu, toplam 1 byte rapor.
+Sadece Consumer Control tuşlarını tanımladık: ses ve oynatma kontrolü. 6 bit giriş ve 2 bit dolgu, toplam 1 byte rapor.
 
-## Android 15 ile yaşadığım sorunlar
+---
 
-Burası projenin en çok zaman alan kısmı oldu. Windows'ta hiç sorun yaşamadım, hemen bağlandı. Ama Samsung Galaxy (One UI 8, Android 15) sürekli "Bağlanamadı" veriyordu.
+## Android 15 ile yaşadığımız sorunlar
+
+Projenin en çok zaman alan kısmı burası oldu. Windows'a hemen bağlandı. Ama Samsung Galaxy (One UI 8, Android 15) sürekli "Bağlanamadı" diyordu.
 
 **1. Scan Response kapalı olmalı.** NimBLE 2.5'te `enableScanResponse(true)` ile boş bir scan response paketi gönderiliyor. Android 15 bunu reddediyor. Kapatınca sorun çözüldü.
 
-**2. Bonding açık olmalı.** Bonding kapalıyken Bluetooth kapanıp açıldığında cihaz birbirini tanımıyor ve tekrar eşleştirme gerekiyor. Bonding açık olunca her iki taraf da kimlik bilgisini kaydediyor ve otomatik yeniden bağlantı çalışıyor.
-
-**3. Bağlıyken advertising devam etmeli.** Bunu eklemeyince Windows bağlıyken Android'i göremiyordu. Bu sayede ikisi aynı anda bağlanabiliyor.
+**2. Bonding açık olmalı.** Bonding kapalıyken Bluetooth kapanıp açıldığında cihaz birbirini tanımıyor ve tekrar eşleştirme gerekiyor. Bonding açıkken iki taraf da kimlik bilgisini kaydediyor ve otomatik yeniden bağlantı çalışıyor.
 
 ### Samsung Bluetooth cache sorunu
 
@@ -56,27 +86,41 @@ Tüm bu değişikliklerden sonra da Android bağlanamadı. Sebep, farklı firmwa
 
 ## Eşleştirmeleri sıfırlama
 
-Cihaz bir kere eşleştikten sonra farklı bir telefon ya da bilgisayarla kullanmak istersen eski eşleştirmeleri silmen gerekebilir. Bunun için **Next ve Prev butonlarına birlikte 2 saniye basılı tut**. LED 3 kez hızlıca yanıp söner ve tüm eşleştirmeler silinir. Ardından cihaz yeniden eşleşmeye hazır hâle gelir.
+Cihaz aynı anda birden fazla telefona ya da bilgisayara bağlanmaz. Başka bir cihaza geçmek istersen eski eşleştirmeleri silmen gerekir. **Next ve Prev butonlarına birlikte 2 saniye basılı tut.** LED 3 kez hızlıca yanıp söner ve tüm eşleştirmeler silinir. Ardından cihazı yeni telefon ya da bilgisayarla eşleştirebilirsin.
 
-## Uyku modu
+## Nerelerde kullanılabilir?
 
-Bağlantı kurulmadan 2 dakika geçerse cihaz uyku moduna geçer. Uyandırmak için herhangi bir butona basman yeterli.
+Cihaz bir Bluetooth klavye gibi davrandığı için medya tuşlarını destekleyen cihazlarla çalışabilir. Kullanım alanları şunlar:
 
-## Kurulum
-
-1. Bu repoyu klonla.
-2. PlatformIO ile aç.
-3. Build → Upload.
-4. Bluetooth ayarlarından "MediaCtrl" cihazını eşleştir.
+- **Telefon:** Android telefonda müzik ve video uygulamalarını kontrol edebilirsin.
+- **Bilgisayar:** Windows'ta ses ve oynatma tuşlarını kullanabilirsin.
+- **Televizyon:** Bluetooth kumanda desteği olan akıllı TV'lerde ses ve oynatma tuşları çalışabilir. Uyumluluk televizyona göre değişir.
+- **Araç teybi:** Bazı araç teyplerinde Bluetooth HID desteği bulunur. Çoğu araçta ise medya kontrolü başka bir Bluetooth profiliyle yapılır, bu yüzden uyumluluğu aracına göre kontrol etmeni öneririm.
 
 ## Sonuç
 
-Proje istediğim gibi çalışıyor. Windows ve Android'den aynı anda bağlanabiliyorum, encoder'la ses kontrolü yapabiliyorum, butonlarla parça geçişi yapabiliyorum.
+Proje istediğimiz gibi çalışıyor. Windows ve Android'den bağlanabiliyoruz, encoder ile ses kontrolü yapabiliyoruz, butonlarla parça geçişi yapabiliyoruz.
 
-**Öğrendiklerim:**
+**Öğrendiklerimiz:**
 
 - ESP32-C3'te Bluedroid yok, sadece NimBLE çalışıyor
 - Android 15 BLE güvenlik gereksinimlerini sıkılaştırdı
 - Scan response Android 15'i bozuyor, kapalı bırakmak gerekiyor
 - Bonding açık olmazsa Bluetooth kapanıp açılınca yeniden eşleştirmek gerekiyor
 - Samsung'un Bluetooth cache'i firmware değişikliklerinde birikim yapıyor, ağ sıfırlama çözüyor
+
+---
+
+## Fotoğraflar
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2005-41-55.JPEG)
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2005-42-02.JPEG)
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-20-45.JPEG)
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-14.JPEG)
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-23.JPEG)
+
+![Bluetooth medya kontrolcüsü fotoğrafı](./2026-04-16%2015-23-35.JPEG)
